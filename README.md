@@ -23,7 +23,6 @@ Le but est de récupérer les données de l'API [Groupie Trackers](https://group
 * **⌨️ Recherche :** Par artiste, membre, lieu, premier album ou date de création, sans tenir compte des majuscules.
 * **📄 Page par artiste :** Membres, concerts, musique et carte sur une seule page.
 * **🗺️ Géolocalisation :** Les lieux de concert sont convertis en coordonnées par Go, puis placés sur une carte.
-* **🎵 Musique :** Un lecteur Deezer affiche les titres les plus écoutés de l'artiste.
 * **⏭️ Navigation :** Artiste précédent et suivant, dans l'ordre de l'API.
 * **⚠️ Gestion des erreurs :** Une page dédiée s'affiche si l'adresse ou l'artiste n'existe pas (404) ou si l'API est indisponible (503).
 * **🔄 Automatique :** Les données sont gardées en mémoire et actualisées chaque minute. Un nouvel artiste apparaît sans modifier le code.
@@ -72,7 +71,6 @@ Pour garder un code simple et lisible, la logique Go est découpée en 4 fichier
 - **API Groupie Trackers** : Les artistes, les lieux et les dates de concerts.
 - **Leaflet et OpenStreetMap** : L'affichage de la carte.
 - **Nominatim** : La recherche des coordonnées d'un lieu.
-- **Deezer** : La recherche de l'artiste et le lecteur de musique.
 - **Google Fonts** : Les polices Bricolage Grotesque et Figtree.
 
 ---
@@ -139,5 +137,3 @@ go test -v
 ## ⚠️ Limites connues
 - L'API ne donne pas l'État des villes : chercher « Washington, USA » ne peut pas trouver un concert à « Seattle, USA ».
 - Les repères de la carte apparaissent un par un : Nominatim autorise une seule demande par seconde. Le serveur les garde ensuite en mémoire jusqu'à son arrêt.
-- Le lecteur utilise le premier artiste trouvé par Deezer : deux artistes du même nom peuvent être confondus.
-- Sans compte Deezer connecté, seuls des extraits peuvent être écoutés.

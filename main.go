@@ -32,12 +32,12 @@ func main() {
 	http.HandleFunc("/coords", coords)
 	http.HandleFunc("/styles.css", styles)
 
-	// Lance le serveur
+	// Lance le srv
 	fmt.Println("http://localhost:8080")
 	fmt.Println(http.ListenAndServe(":8080", nil))
 }
 
-// Page d'accueil : liste, recherche et filtres
+// Page d'accueil : liste, recherche et filtres...
 func accueil(w http.ResponseWriter, r *http.Request) {
 	artistes := lireStock()
 	if r.URL.Path != "/" {
