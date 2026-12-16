@@ -6,16 +6,16 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
-// Données envoyées à la page d'accueil
 type PageAccueil struct {
-	Artistes []Artiste
-	Choix    url.Values
-	Coches   map[string]bool
+	Artistes    []Artiste
+	Choix       url.Values
+	Coches      map[string]bool
+	Suggestions []string
 }
 
-// Données envoyées à la page d'un artiste
 type PageArtiste struct {
 	Artiste   Artiste
 	Precedent Artiste
@@ -37,7 +37,6 @@ func main() {
 	fmt.Println(http.ListenAndServe(":8080", nil))
 }
 
-// Page d'accueil : liste, recherche et filtres...
 func accueil(w http.ResponseWriter, r *http.Request) {
 	artistes := lireStock()
 	if r.URL.Path != "/" {
@@ -49,6 +48,11 @@ func accueil(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Une suggestion choisie, par exemple "Freddie Mercury – membre" : on cherche seulement le nom
+	r.ParseForm()
+	nom, _, suggestionChoisie := strings.Cut(r.Form.Get("recherche"), " – ")
+	r.Form.Set("recherche", nom)
+
 	// Prépare les artistes et garde les choix du visiteur
 	var donnees PageAccueil
 	donnees.Artistes = filtrer(artistes, r)
@@ -56,6 +60,14 @@ func accueil(w http.ResponseWriter, r *http.Request) {
 	donnees.Coches = map[string]bool{}
 	for _, nombre := range r.Form["membres"] {
 		donnees.Coches[nombre] = true
+	}
+	donnees.Suggestions = suggestions(artistes)
+
+	// Si la suggestion ne correspond qu'à un artiste, on ouvre directement sa fiche
+	if suggestionChoisie && len(donnees.Artistes) == 1 {
+		adresse := "/artiste?id=" + strconv.Itoa(donnees.Artistes[0].ID)
+		http.Redirect(w, r, adresse, http.StatusSeeOther)
+		return
 	}
 	afficher(w, 200, "index.html", donnees)
 }

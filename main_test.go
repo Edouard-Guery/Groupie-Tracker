@@ -3,16 +3,15 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 )
 
-// Faux artistes pour les tests
 var exemples = []Artiste{
 	{ID: 1, Name: "Queen", Members: []string{"Freddie", "Brian"}, CreationDate: 1970, FirstAlbum: "14-12-1973", Lieux: []string{"osaka-japan", "lausanne-switzerland"}},
 	{ID: 5, Name: "Solo", Members: []string{"Bob"}, CreationDate: 2010, FirstAlbum: "01-01-2012", Lieux: []string{"new_york-usa"}},
 }
 
-// Pour chaque adresse, le nombre d'artistes attendu
 func TestFiltres(t *testing.T) {
 	tests := map[string]int{
 		"/":                             2,
@@ -40,7 +39,6 @@ func TestFiltres(t *testing.T) {
 	}
 }
 
-// Vérifie le code de réponse de chaque page
 func TestPages(t *testing.T) {
 	stock = exemples
 	verifierCode(t, accueil, "/", 200)
@@ -61,7 +59,6 @@ func verifierCode(t *testing.T, page http.HandlerFunc, adresse string, attendu i
 	}
 }
 
-// L'API répond dans le désordre : chaque artiste doit garder ses données
 func TestRelierParID(t *testing.T) {
 	serveur := fauxServeur(map[string]string{
 		"/artists":   `[{"id":1},{"id":2}]`,
@@ -82,7 +79,6 @@ func TestRelierParID(t *testing.T) {
 	}
 }
 
-// Transforme un lieu en coordonnées
 func TestPosition(t *testing.T) {
 	serveur := fauxServeur(map[string]string{"/": `[{"lat":"48.85","lon":"2.35"}]`, "/vide": `[]`})
 	defer serveur.Close()
@@ -103,7 +99,6 @@ func fauxServeur(reponses map[string]string) *httptest.Server {
 	}))
 }
 
-// Simule une API en panne : il doit y avoir une erreur
 func TestAPIEnPanne(t *testing.T) {
 	serveur := httptest.NewServer(http.NotFoundHandler())
 	defer serveur.Close()
@@ -113,4 +108,25 @@ func TestAPIEnPanne(t *testing.T) {
 	if err == nil {
 		t.Error("une erreur était attendue")
 	}
+}
+
+func TestSuggestions(t *testing.T) {
+	attendues := []string{"Queen – artiste/groupe", "Freddie – membre", "Brian – membre", "Solo – artiste/groupe", "Bob – membre"}
+	if obtenues := suggestions(exemples); !slices.Equal(obtenues, attendues) {
+		t.Errorf("%v au lieu de %v", obtenues, attendues)
+	}
+	doublon := []Artiste{{Name: "A", Members: []string{"Phil"}}, {Name: "B", Members: []string{"Phil"}}}
+	if len(suggestions(doublon)) != 3 {
+		t.Error("un membre de deux groupes doit apparaître une seule fois")
+	}
+}
+
+func TestSuggestionOuvreArtiste(t *testing.T) {
+	stock = exemples
+	w := httptest.NewRecorder()
+	accueil(w, httptest.NewRequest("GET", "/?recherche=Freddie+%E2%80%93+membre", nil))
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/artiste?id=1" {
+		t.Errorf("redirection attendue vers /artiste?id=1, obtenu %d %s", w.Code, w.Header().Get("Location"))
+	}
+	verifierCode(t, accueil, "/?recherche=freddie", 200)
 }

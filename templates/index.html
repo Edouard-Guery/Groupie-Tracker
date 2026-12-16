@@ -50,15 +50,16 @@
 
         <section>
             <h1>Les artistes</h1>
-            <!-- Barre de recherche -->
             <div class="recherche">
-                <input type="search" name="recherche" form="filtres" value="{{.Choix.Get "recherche"}}" accesskey="r" placeholder="Artiste, membre, lieu, date..." aria-label="Rechercher">
+                <input type="search" name="recherche" form="filtres" list="suggestions" value="{{.Choix.Get "recherche"}}" accesskey="r" placeholder="Artiste, membre, lieu, date..." aria-label="Rechercher" oninput="for (const option of this.list.options) if (option.value === this.value) this.form.submit()">
+                <datalist id="suggestions">
+                    {{range .Suggestions}}<option value="{{.}}">{{end}}
+                </datalist>
                 <button form="filtres">Rechercher</button>
             </div>
             <p>{{len .Artistes}} artiste(s)</p>
             {{if not .Artistes}}<p>Aucun artiste trouvé. <a href="/">Tout afficher</a></p>{{end}}
 
-            <!-- Une carte par artiste -->
             <div class="grille">
                 {{range .Artistes}}
                 <a class="artiste" href="/artiste?id={{.ID}}">
