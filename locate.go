@@ -26,7 +26,7 @@ var adresseCarte = "https://nominatim.openstreetmap.org/search?format=json&limit
 func coords(w http.ResponseWriter, r *http.Request) {
 	verrouCarte.Lock()
 	defer verrouCarte.Unlock()
-
+ 
 	// "osaka-japan" devient "osaka, japan"
 	lieu := strings.ReplaceAll(r.FormValue("lieu"), "_", " ")
 	lieu = strings.ReplaceAll(lieu, "-", ", ")
@@ -65,3 +65,5 @@ func chercherPosition(lieu string) Position {
 	}
 	return resultats[0]
 }
+
+//a
